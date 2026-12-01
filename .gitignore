@@ -1,0 +1,30 @@
+# Environment & Credentials (gunakan src/.env.example sebagai template)
+.env
+*.env
+!.env.example
+!src/.env.example
+
+# Python Virtual Environments & Caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Database Volumes & Local State
+mongodb-data/
+mysql-data/
+postgres-data/
+spark-checkpoints/
+*.db
+*.sqlite
+*.sqlite3
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+*.log
