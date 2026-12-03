@@ -342,6 +342,10 @@ Bagian ini merupakan aspek pemenuhan dari core stack **"Orkestrasi"** terhadap r
   ```
   *(Bukti visual Airflow dapat dilihat pula langsung pada browser di `http://localhost:8080` tanpa perlu login.)*
 
+#### Alternatif untuk menguji seluruh aspek (ada 64 test) dengan cara menjalankan perintah berikut: ####
+```powershell
+ docker compose exec simulator pytest src/tests -v
+```
 ---
 
 ### Peran 4: *Dashboard & Integration* — Anggota 4 (13521004)
