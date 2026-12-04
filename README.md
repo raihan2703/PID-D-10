@@ -1,17 +1,17 @@
 # Smart Building Energy Monitoring & Streaming Data Platform
 
 **Mata Kuliah**: Pengolahan dan Integrasi Data (PID)  
-**Kelompok**: PID-D-1A  
+**Kelompok**: PID-D-10  
 **Topik**: Topik 1 Varian A — Smart Building Energy (Gedung Perkantoran 10 Lantai)  
 
 ---
 
 ## 1. Anggota Kelompok
 
-* **Anggota 1 (13521001)** — *Ingestion & Streaming*
-* **Anggota 2 (13521002)** — *Storage & Warehouse*
-* **Anggota 3 (13521003)** — *Orchestration & Data Quality*
-* **Anggota 4 (13521004)** — *Dashboard & Integration*
+* **Boyjes Sam Domu Situngkir (245150300111040)** — *Ingestion & Streaming*
+* **Lutfi Maulana (245150301111021)** — *Storage & Warehouse*
+* **Muhammad Raihan Aqeela Akbar (245150301111002)** — *Orchestration & Data Quality*
+* **Akhtar Kael (245150300111036)** — *Dashboard & Integration*
 
 *(Catatan: Berkas refleksi masing-masing anggota tersedia pada folder [`refleksi/`](./refleksi/).)*
 
@@ -30,7 +30,7 @@ Sistem menerapkan arsitektur *Lambda* secara lokal melalui Docker Compose:
 ## 3. Struktur Direktori
 
 ```text
-PID-D-1A/
+PID-D-10/
 ├── docker-compose.yml       # Orkestrasi seluruh layanan (jalan dengan `docker compose up -d --build`)
 ├── README.md                # Dokumentasi langkah menjalankan & panduan pengujian per peran
 ├── laporan.md               # Arsitektur, skema, temuan data quality, analisis, & pernyataan AI
@@ -73,13 +73,13 @@ PID-D-1A/
 **Windows (PowerShell):**
 ```powershell
 git clone <URL_REPOSITORI_GITHUB>
-cd "ai-driven-coding\PID\Proyek Akhir PID\PID-D-1A"
+cd "ai-driven-coding\PID\Proyek Akhir PID\PID-D-10"
 ```
 
 **Mac / Linux (Terminal):**
 ```bash
 git clone <URL_REPOSITORI_GITHUB>
-cd "ai-driven-coding/PID/Proyek Akhir PID/PID-D-1A"
+cd "ai-driven-coding/PID/Proyek Akhir PID/PID-D-10"
 ```
 
 ### Langkah 2: Jalankan Seluruh Sistem dengan Satu Perintah
@@ -111,8 +111,10 @@ Buka browser dan kunjungi:
 
 ## 5. Pengujian Core Stack Berdasarkan Pembagian Peran (*Role*)
 
-Seluruh perintah di bawah ini dijalankan dari direktori proyek `PID-D-1A` setelah seluruh kontainer berjalan (`docker compose up -d --build`).
+Seluruh perintah di bawah ini dijalankan dari direktori proyek `PID-D-10` setelah seluruh kontainer berjalan (`docker compose up -d --build`).
 
+---
+####Notes: Seluruh nama container adalah "PID-D-1A" didasarkan atas topik 1 varian A####
 ---
 
 ### Peran 1: *Ingestion & Streaming* — Anggota 1 (13521001)
