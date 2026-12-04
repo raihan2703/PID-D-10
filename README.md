@@ -11,7 +11,7 @@
 * **Boyjes Sam Domu Situngkir (245150300111040)** — *Ingestion & Streaming*
 * **Lutfi Maulana (245150301111021)** — *Storage & Warehouse*
 * **Muhammad Raihan Aqeela Akbar (245150301111002)** — *Orchestration & Data Quality*
-* **Akhtar Kael (245150300111040)** — *Dashboard & Integration*
+* **Akhtar Kael (245150300111036)** — *Dashboard & Integration*
 
 *(Catatan: Berkas refleksi masing-masing anggota tersedia pada folder [`refleksi/`](./refleksi/).)*
 
