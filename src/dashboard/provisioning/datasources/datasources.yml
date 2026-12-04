@@ -1,0 +1,36 @@
+apiVersion: 1
+
+datasources:
+  - name: PostgreSQL
+    type: postgres
+    uid: postgres-dwh
+    access: proxy
+    url: postgres:5432
+    user: postgres
+    database: smart_building_dwh
+    isDefault: true
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1500
+      maxOpenConns: 10
+      maxIdleConns: 5
+      connMaxLifetime: 14400
+    secureJsonData:
+      password: postgres
+    editable: true
+
+  - name: MySQL
+    type: mysql
+    uid: mysql-master
+    access: proxy
+    url: mysql:3306
+    user: smart_user
+    database: smart_building_master
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 10
+      maxIdleConns: 5
+      connMaxLifetime: 14400
+    secureJsonData:
+      password: smart_password
+    editable: true

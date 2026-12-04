@@ -1,0 +1,1082 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 100,
+      "title": "\u26a1 Real-Time Operational Monitoring (< 1 Min Latency)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Grafik daya aktif total seluruh lantai gedung (kW) diperbarui secara streaming vs ambang batas Kontrak Daya (450 kW).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "spanNulls": true
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 380
+              },
+              {
+                "color": "red",
+                "value": 450
+              }
+            ]
+          },
+          "unit": "kW"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Contract Limit (450 kW)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    8,
+                    4
+                  ],
+                  "fill": "dash"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 0,
+        "y": 1
+      },
+      "id": 1,
+      "timeFrom": "15m",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT window_end AS \"time\", SUM(avg_power_kw) AS \"Total Building Power (kW)\", 450.0 AS \"Contract Limit (450 kW)\" FROM live_window_metrics WHERE window_duration IN ('1m', '1 minute') GROUP BY window_end ORDER BY window_end ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Total Building Active Power vs Contract Limit (450 kW)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Total beban listrik gedung saat ini terhadap limit kontrak 450 kW.",
+      "fieldConfig": {
+        "defaults": {
+          "max": 500,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 360
+              },
+              {
+                "color": "red",
+                "value": 450
+              }
+            ]
+          },
+          "unit": "kW",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 5,
+        "x": 14,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(CAST(COALESCE(SUM(avg_power_kw), 0.0) AS numeric), 2) AS \"Current Load (kW)\" FROM live_window_metrics WHERE window_duration IN ('1m', '1 minute') AND window_end = (SELECT MAX(window_end) FROM live_window_metrics WHERE window_duration IN ('1m', '1 minute'));",
+          "refId": "A"
+        }
+      ],
+      "title": "Current Building Load",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Jumlah alert real-time yang terdeteksi dan aktif.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 5,
+        "x": 19,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS \"Active Alerts\" FROM live_alerts;",
+          "refId": "A"
+        }
+      ],
+      "title": "Live Alerts Count",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Banner notifikasi alert seketika untuk anomali energi lantai (|z| > 3) dan beban puncak gedung (> 450 kW).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severity"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "gradient",
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 14,
+        "x": 0,
+        "y": 9
+      },
+      "id": 4,
+      "options": {
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT alert_time AS \"Time\", alert_code AS \"Alert Code\", severity AS \"Severity\", location_id AS \"Location\", ROUND(CAST(measured_value AS numeric), 2) AS \"Measured (kW)\", ROUND(CAST(threshold_value AS numeric), 2) AS \"Threshold (kW)\", ROUND(CAST(z_score AS numeric), 2) AS \"z-Score\", message AS \"Message\" FROM live_alerts ORDER BY alert_time DESC LIMIT 25;",
+          "refId": "A"
+        }
+      ],
+      "title": "\ud83d\udea8 Real-Time Live Alerts Banner (Anomali |z| > 3 & Peak Demand)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Status operasional sistem HVAC, suhu (\u00b0C), konsentrasi CO2 (ppm), dan okupansi per lantai secara real-time.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HVAC State"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "gradient",
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 10,
+        "x": 14,
+        "y": 9
+      },
+      "id": 5,
+      "options": {
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT location_id AS \"Floor\", ROUND(CAST(avg_power_kw AS numeric), 2) AS \"Power (kW)\", ROUND(CAST(avg_temp_c AS numeric), 1) AS \"Temp (\u00b0C)\", ROUND(CAST(avg_co2_ppm AS numeric), 0) AS \"CO2 (ppm)\", ROUND(CAST(avg_occupancy AS numeric), 0) AS \"Occupancy\", ROUND(CAST(kwh_per_person AS numeric), 4) AS \"kWh/Person\", CASE WHEN avg_power_kw >= 25.0 THEN 'HEAVY LOAD' WHEN avg_power_kw >= 10.0 THEN 'NORMAL' ELSE 'IDLE / OFF' END AS \"HVAC State\" FROM live_window_metrics WHERE window_duration IN ('1m', '1 minute') AND window_end = (SELECT MAX(window_end) FROM live_window_metrics WHERE window_duration IN ('1m', '1 minute')) ORDER BY location_id ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "HVAC Operational Status & Climate per Floor",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 200,
+      "title": "\ud83d\udcca 7-Day Multi-Dimensional OLAP Analytics",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Perbandingan efisiensi dan akumulasi konsumsi daya antar lantai (kWh) selama rentang 7 hari untuk mengidentifikasi lantai paling boros.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "kWh"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "id": 6,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.8,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xField": "Floor",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT dl.location_id AS \"Floor\", ROUND(CAST(SUM(frh.energy_kwh_delta) AS numeric), 2) AS \"Total kWh\", ROUND(CAST(AVG(frh.avg_power_kw) AS numeric), 2) AS \"Avg Power (kW)\" FROM fact_reading_hourly frh JOIN dim_location dl ON frh.location_key = dl.location_key GROUP BY dl.location_id ORDER BY \"Total kWh\" DESC;",
+          "refId": "A"
+        }
+      ],
+      "title": "7-Day Energy Consumption & Efficiency Comparison Across Floors",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Distribusi rata-rata daya per jam (0-23) untuk melacak pola pemborosan energi dan jam beban puncak.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Avg Power (kW)"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "gradient",
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "blue",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 20
+                    },
+                    {
+                      "color": "red",
+                      "value": 40
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "id": 7,
+      "options": {
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT dt.hour AS \"Hour of Day\", dl.location_id AS \"Floor\", ROUND(CAST(AVG(frh.avg_power_kw) AS numeric), 2) AS \"Avg Power (kW)\" FROM fact_reading_hourly frh JOIN dim_time dt ON frh.time_key = dt.time_key JOIN dim_location dl ON frh.location_key = dl.location_key GROUP BY dt.hour, dl.location_id ORDER BY dt.hour ASC, dl.location_id ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Hourly Peak Consumption Heatmap Matrix (0\u201323 Hours)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Tren rasio efisiensi energi per okupan (kWh per orang) terhadap okupansi gedung sepanjang waktu.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "spanNulls": true
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kWh per Person"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kWh"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 0,
+        "y": 25
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT dt.timestamp AS \"time\", ROUND(CAST(AVG(frh.kwh_per_person) AS numeric), 4) AS \"kWh per Person\", ROUND(CAST(AVG(frh.avg_occupancy) AS numeric), 1) AS \"Occupancy\" FROM fact_reading_hourly frh JOIN dim_time dt ON frh.time_key = dt.time_key WHERE frh.kwh_per_person IS NOT NULL GROUP BY dt.timestamp ORDER BY dt.timestamp ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Energy per Occupant Ratio Trend (kWh per Person)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Distribusi historis anomali energi dan beban puncak berdasarkan jam dalam sehari.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ENERGY_ANOMALY"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#FF9830",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PEAK_DEMAND"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#F2495C",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 25
+      },
+      "id": 9,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.8,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "vertical",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xField": "Hour",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CAST(((dt.hour + 7) % 24) AS TEXT) AS \"Hour\", SUM(CASE WHEN dat.alert_code = 'ENERGY_ANOMALY' THEN 1 ELSE 0 END) AS \"ENERGY_ANOMALY\", SUM(CASE WHEN dat.alert_code = 'PEAK_DEMAND' THEN 1 ELSE 0 END) AS \"PEAK_DEMAND\" FROM fact_alert fa JOIN dim_time dt ON fa.time_key = dt.time_key JOIN dim_alert_type dat ON fa.alert_type_key = dat.alert_type_key GROUP BY ((dt.hour + 7) % 24) ORDER BY ((dt.hour + 7) % 24) ASC;",
+          "refId": "A"
+        }
+      ],
+      "title": "Historical Alert Incidents Distribution by Hour (WIB)",
+      "type": "barchart"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "id": 300,
+      "title": "\ud83d\udee1\ufe0f Data Quality Audit & Pipeline Reliability",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Rekapitulasi total data telemetri yang di-ingest, data bersih, dan data cacat yang ditangani oleh pipeline.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 34
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(SUM(total_records_ingested), 0) AS \"Total Ingested\", COALESCE(SUM(clean_records_count), 0) AS \"Clean Data\", COALESCE(SUM(out_of_range_count + missing_null_count + duplicate_count + energy_drop_count), 0) AS \"Dirty Data Detected\", COALESCE(SUM(imputed_records_count + quarantined_records_count), 0) AS \"Handled / Quarantined\" FROM dq_audit_log;",
+          "refId": "A"
+        }
+      ],
+      "title": "Data Quality Pipeline Totals",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Persentase data yang berhasil diproses bersih atau diperbaiki melalui imputasi terhadap total data yang masuk.",
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 85
+              },
+              {
+                "color": "green",
+                "value": 95
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 34
+      },
+      "id": 11,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(CAST(CASE WHEN COALESCE(SUM(total_records_ingested), 0) = 0 THEN 100.0 ELSE (CAST(SUM(clean_records_count) AS float) / NULLIF(SUM(total_records_ingested), 0)) * 100.0 END AS numeric), 2) AS \"Clean Process Rate (%)\" FROM dq_audit_log;",
+          "refId": "A"
+        }
+      ],
+      "title": "Pipeline Data Quality Success Rate",
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Perincian kategori data cacat yang disisipkan dan berhasil dideteksi: Out of Range, Missing/Null, dan Duplicate Records.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 34
+      },
+      "id": 12,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.8,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "orientation": "vertical",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xField": "Category",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT 'Out of Range' AS \"Category\", COALESCE(SUM(out_of_range_count), 0) AS \"Count\" FROM dq_audit_log UNION ALL SELECT 'Missing / Null' AS \"Category\", COALESCE(SUM(missing_null_count), 0) AS \"Count\" FROM dq_audit_log UNION ALL SELECT 'Duplicate' AS \"Category\", COALESCE(SUM(duplicate_count), 0) AS \"Count\" FROM dq_audit_log UNION ALL SELECT 'Energy Drop' AS \"Category\", COALESCE(SUM(energy_drop_count), 0) AS \"Count\" FROM dq_audit_log;",
+          "refId": "A"
+        }
+      ],
+      "title": "Dirty Data Breakdown by Category",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-dwh"
+      },
+      "description": "Log riwayat audit kualitas data batch ETL yang dijalankan oleh Airflow.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 40
+      },
+      "id": 13,
+      "options": {
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres-dwh"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT batch_time AS \"Batch Time\", total_records_ingested AS \"Ingested\", out_of_range_count AS \"Out of Range\", missing_null_count AS \"Missing / Null\", duplicate_count AS \"Duplicate\", energy_drop_count AS \"Energy Drop\", clean_records_count AS \"Clean\", imputed_records_count AS \"Imputed\", quarantined_records_count AS \"Quarantined\", details AS \"Notes\" FROM dq_audit_log ORDER BY batch_time DESC LIMIT 20;",
+          "refId": "A"
+        }
+      ],
+      "title": "Detailed Data Quality Audit Log Records",
+      "type": "table"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": [
+    "smart-building",
+    "iot",
+    "energy",
+    "streaming",
+    "olap",
+    "data-quality"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "timezone": "Asia/Jakarta",
+  "title": "Smart Building Energy - Unified Monitoring Dashboard",
+  "uid": "smart-building-unified",
+  "version": 2
+}

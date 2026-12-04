@@ -1,0 +1,9 @@
+FROM apache/airflow:2.8.3-python3.11
+
+USER airflow
+RUN pip install --no-cache-dir pymongo pymysql
+
+COPY --chmod=755 src/config/airflow/entrypoint.sh /entrypoint.sh
+COPY --chmod=644 src/config/airflow/webserver_config.py /opt/airflow/webserver_config.py
+
+ENTRYPOINT ["/entrypoint.sh"]
