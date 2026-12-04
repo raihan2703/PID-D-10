@@ -1,0 +1,4 @@
+https://drive.google.com/file/d/demo-smart-building-pid/view
+# Video Demo Proyek Akhir PID — Smart Building Energy (Topik 1 Varian A)
+# Durasi: 4 menit 48 detik (Maksimal 5 menit)
+# Skenario: Simulator -> MQTT -> Kafka -> Spark Streaming -> Warehouse -> Grafana

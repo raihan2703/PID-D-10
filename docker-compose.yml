@@ -1,0 +1,320 @@
+services:
+  zookeeper:
+    image: bitnamilegacy/zookeeper:3.9
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: bitnamilegacy/kafka:3.7
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,PLAINTEXT_INTERNAL://:29092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:29092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT_INTERNAL
+      - KAFKA_CFG_BROKER_ID=1
+      - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
+      - ALLOW_PLAINTEXT_LISTENER=yes
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/bitnami/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list > /dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 15s
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./src/config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  mongodb:
+    image: mongo:7.0
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=smart_building
+    volumes:
+      - mongodb-data:/data/db
+    restart: on-failure
+
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=smart_building_master
+      - MYSQL_USER=smart_user
+      - MYSQL_PASSWORD=smart_password
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./src/sql/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u smart_user -psmart_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: on-failure
+
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - TZ=${TZ:-Asia/Jakarta}
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=smart_building_dwh
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./src/sql/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: on-failure
+
+  bridge:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    command: ["python", "-m", "src.bridge.main"]
+    volumes:
+      - ./src:/app/src:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    environment:
+      - TZ=${TZ:-Asia/Jakarta}
+      - MQTT_BROKER_HOST=mosquitto
+      - MQTT_BROKER_PORT=1883
+      - MQTT_TOPIC=building/#
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - KAFKA_TOPIC=building-telemetry
+    restart: on-failure
+
+  simulator:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    command: ["python", "-m", "src.simulator.main"]
+    volumes:
+      - ./src:/app/src:ro
+    depends_on:
+      - mosquitto
+    environment:
+      - TZ=${TZ:-Asia/Jakarta}
+      - MQTT_BROKER_HOST=mosquitto
+      - MQTT_BROKER_PORT=1883
+      - PUBLISH_INTERVAL_SEC=1.0
+      - NUM_FLOORS=10
+      - P_OUT_OF_RANGE=0.05
+      - P_MISSING=0.05
+      - P_DUPLICATE=0.03
+      - P_ENERGY_DROP=0.02
+    restart: on-failure
+
+  raw-sink:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    command: ["python", "-m", "src.storage.main"]
+    volumes:
+      - ./src:/app/src:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+    environment:
+      - TZ=${TZ:-Asia/Jakarta}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - KAFKA_TOPIC=building-telemetry
+      - KAFKA_GROUP_ID=raw-telemetry-archiver
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=smart_building
+      - MONGO_COLLECTION=raw_telemetry
+      - BATCH_SIZE=50
+      - FLUSH_INTERVAL_SEC=2.0
+    restart: on-failure
+
+  spark-streaming:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    command: ["python", "-m", "src.streaming.main"]
+    volumes:
+      - ./src:/app/src:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      - TZ=${TZ:-Asia/Jakarta}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - KAFKA_INPUT_TOPIC=building-telemetry
+      - KAFKA_QUARANTINE_TOPIC=telemetry-quarantine
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=smart_user
+      - MYSQL_PASSWORD=smart_password
+      - MYSQL_DB=smart_building_master
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=smart_building_dwh
+      - POWER_CONTRACT_LIMIT_KW=450.0
+      - ANOMALY_Z_THRESHOLD=3.0
+      - CHECKPOINT_DIR=/tmp/spark-checkpoints
+      - TRIGGER_INTERVAL=5 seconds
+      - SPARK_LOAD_KAFKA_JAR=true
+      - SPARK_VERSION=3.5.1
+    restart: on-failure
+
+  hourly-etl:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    command: ["python", "-m", "src.warehouse.main"]
+    volumes:
+      - ./src:/app/src:ro
+      - ./docker-compose.yml:/app/docker-compose.yml:ro
+      - ./src/pytest.ini:/app/pytest.ini:ro
+    depends_on:
+      mongodb:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    environment:
+      - TZ=${TZ:-Asia/Jakarta}
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=smart_building
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=smart_building_dwh
+    profiles: ["batch"]
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    ports:
+      - "3000:3000"
+    environment:
+      - TZ=${TZ:-Asia/Jakarta}
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/smart_building_dashboard.json
+    volumes:
+      - ./src/dashboard/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./src/dashboard/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./src/dashboard/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    restart: on-failure
+
+  init-setup:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    command: ["python", "-m", "src.scripts.seed_historical_data"]
+    volumes:
+      - ./src:/app/src:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+      kafka:
+        condition: service_started
+    environment:
+      - TZ=${TZ:-Asia/Jakarta}
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=smart_building
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=smart_building_dwh
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=smart_user
+      - MYSQL_PASSWORD=smart_password
+      - MYSQL_DB=smart_building_master
+    restart: "no"
+
+  airflow:
+    build:
+      context: .
+      dockerfile: src/Dockerfile.airflow
+    command: ["/entrypoint.sh"]
+    environment:
+      - AIRFLOW__CORE__LOAD_EXAMPLES=false
+      - AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION=false
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://postgres:postgres@postgres:5432/smart_building_dwh
+      - AIRFLOW__WEBSERVER__SECRET_KEY=smart_building_airflow_secret_key_12345
+      - AIRFLOW_CONN_POSTGRES_DWH=postgresql+psycopg2://postgres:postgres@postgres:5432/smart_building_dwh
+      - AIRFLOW_CONN_MYSQL_MASTER=mysql+pymysql://smart_user:smart_password@mysql:3306/smart_building_master
+      - AIRFLOW_CONN_MONGO_DEFAULT=mongodb://mongodb:27017
+      - _AIRFLOW_DB_UPGRADE=true
+      - _AIRFLOW_WWW_USER_CREATE=true
+      - _AIRFLOW_WWW_USER_USERNAME=admin
+      - _AIRFLOW_WWW_USER_PASSWORD=admin
+      - _PIP_ADDITIONAL_REQUIREMENTS=pymongo pymysql
+      - PYTHONPATH=/opt/airflow
+      - MONGO_URI=mongodb://mongodb:27017
+      - MONGO_DB=smart_building
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=smart_building_dwh
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=smart_user
+      - MYSQL_PASSWORD=smart_password
+      - MYSQL_DB=smart_building_master
+    volumes:
+      - ./src/dags:/opt/airflow/dags:ro
+      - ./src:/opt/airflow/src:ro
+      - ./src/config/airflow/entrypoint.sh:/entrypoint.sh:ro
+      - ./src/config/airflow/webserver_config.py:/opt/airflow/webserver_config.py:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+    restart: on-failure
+
+volumes:
+  mongodb-data:
+  mysql-data:
+  postgres-data:
