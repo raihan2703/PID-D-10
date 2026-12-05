@@ -5,12 +5,10 @@
 **Kelompok**: PID-D-1A  
 
 **Anggota Tim**:
-1. **Anggota 1 (13521001)** — *Ingestion & Streaming Lead*
-2. **Anggota 2 (13521002)** — *Storage & Warehouse Lead*
-3. **Anggota 3 (13521003)** — *Orchestration & Data Quality Lead*
-4. **Anggota 4 (13521004)** — *Dashboard & Integration Lead*
-
-*(Catatan: Sesuaikan NIM dan nama anggota di atas dengan identitas resmi kelompok sebelum pengumpulan final.)*
+1. **Boyjes Sam Domu Situngkir (245150300111040)** — *Ingestion & Streaming*
+2. **Lutfi Maulana (245150301111021)** — *Storage & Warehouse*
+3. **Muhammad Raihan Aqeela Akbar (245150301111002)** — *Orchestration & Data Quality*
+4. **Akhtar Kael (245150300111036)** — *Dashboard & Integration*
 
 > **Keterangan Sesi Pengujian & Pengambilan Bukti Eksekusi**:  
 > Untuk membuktikan perilaku sistem secara autentik pada kondisi operasional malam hari (*off-peak*) maupun jam kerja aktif, seluruh bukti keluaran terminal dan tangkapan layar Grafana/Airflow pada laporan ini diambil dalam **dua sesi eksekusi layanan Docker Compose**:
