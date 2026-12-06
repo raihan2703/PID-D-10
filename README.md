@@ -72,14 +72,17 @@ PID-D-10/
 
 **Windows (PowerShell):**
 ```powershell
-git clone <URL_REPOSITORI_GITHUB>
-cd "ai-driven-coding\PID\Proyek Akhir PID\PID-D-10"
+cd D:\
+mkdir "Proyek Akhir PID"
+git clone https://github.com/raihan2703/PID-D-10 "D:\Proyek Akhir PID" 
+cd "D:\Proyek Akhir PID"
 ```
 
 **Mac / Linux (Terminal):**
 ```bash
-git clone <URL_REPOSITORI_GITHUB>
-cd "ai-driven-coding/PID/Proyek Akhir PID/PID-D-10"
+mkdir "<path-to-dest>"
+git clone https://github.com/raihan2703/PID-D-10 "<path-tp-dest>"
+cd "<path-to-dest>"
 ```
 
 ### Langkah 2: Jalankan Seluruh Sistem dengan Satu Perintah
