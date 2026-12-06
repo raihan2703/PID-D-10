@@ -1,6 +1,6 @@
 # Smart Building Energy Monitoring & Streaming Data Platform
 
-**Mata Kuliah**: Pengolahan dan Integrasi Data (PID)  
+**Mata Kuliah**: Pemrosesan dan Infrastruktur Data (PID)  
 **Kelompok**: PID-D-10  
 **Topik**: Topik 1 Varian A — Smart Building Energy (Gedung Perkantoran 10 Lantai)  
 
