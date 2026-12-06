@@ -117,7 +117,7 @@ Seluruh perintah di bawah ini dijalankan dari direktori proyek `PID-D-10` setela
 ####Notes: Seluruh nama container adalah "PID-D-1A" didasarkan atas topik 1 varian A####
 ---
 
-### Peran 1: *Ingestion & Streaming* — Anggota 1 (13521001)
+### Peran 1: *Ingestion & Streaming* — Boyjes Sam Domu Situngkir (245150300111040)
 
 #### 1. Bagian Simulator IoT & Injeksi Data Kotor
 Bagian ini merupakan aspek pemenuhan dari core stack **"Simulator"** terhadap role/peran **"Ingestion & Streaming"** yang membangkitkan data telemetri dari 30 perangkat (10 Smart Meter, 10 HVAC, 10 Sensor Okupansi) dengan laju 1 pesan/detik per perangkat, pola harian siang/malam realistis, serta menyisipkan 4 jenis data kotor (*out-of-range*, *missing/null*, *duplicate*, dan *energy_drop*) ke broker MQTT Mosquitto.
@@ -188,7 +188,7 @@ Bagian ini merupakan aspek pemenuhan dari core stack **"Stream processing"** ter
 
 ---
 
-### Peran 2: *Storage & Warehouse* — Anggota 2 (13521002)
+### Peran 2: *Storage & Warehouse* — Lutfi Maulana (245150301111021)
 
 #### 4. Bagian Raw Storage (MongoDB)
 Bagian ini merupakan aspek pemenuhan dari core stack **"Raw storage"** terhadap role/peran **"Storage & Warehouse"** yang mengarsipkan seluruh pesan JSON mentah dari Kafka ke koleksi `raw_telemetry` di MongoDB tanpa modifikasi untuk keperluan jejak audit dan sumber pemrosesan Batch ETL.
@@ -291,7 +291,7 @@ Bagian ini merupakan aspek pemenuhan dari core stack **"Data warehouse"** terhad
 
 ---
 
-### Peran 3: *Orchestration & Data Quality* — Anggota 3 (13521003)
+### Peran 3: *Orchestration & Data Quality* — Muhammad Raihan Aqeela Akbar (245150301111002)
 
 #### 7. Bagian Batch ETL & Data Quality (Pandas DQ Inspector + Karantina Kafka)
 Bagian ini merupakan aspek pemenuhan dari core stack **"Batch ETL"** terhadap role/peran **"Orchestration & Data Quality"** yang memeriksa, melaporkan, mengimputasi nilai `null`/`energy_drop`, menghapus duplikat, serta mengkarantina nilai mustahil (`voltage_v` = 0/999, `co2_ppm` = 10000, `supply_temp_c` = -20/95 °C) ke topik Kafka `telemetry-quarantine` dan tabel audit `dq_audit_log`.
@@ -344,7 +344,7 @@ Bagian ini merupakan aspek pemenuhan dari core stack **"Orkestrasi"** terhadap r
 
 ---
 
-### Peran 4: *Dashboard & Integration* — Anggota 4 (13521004)
+### Peran 4: *Dashboard & Integration* — Akhtar Kael (245150300111036)
 
 #### 9. Bagian Dashboard Grafana & Integrasi End-to-End (Tanpa Login)
 Bagian ini merupakan aspek pemenuhan dari core stack **"Dashboard"** terhadap role/peran **"Dashboard & Integration"** yang menyediakan visualisasi terpadu real-time dan historis pada Grafana (auto-provisioned, tanpa halaman login di `http://localhost:3000`, *auto-refresh* setiap 5 detik) serta memastikan integrasi seluruh layanan di Docker Compose.
