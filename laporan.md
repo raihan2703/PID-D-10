@@ -2,7 +2,7 @@
 
 **Mata Kuliah**: Pengolahan dan Integrasi Data (PID)  
 **Topik**: Topik 1 Varian A — Smart Building Energy (Gedung Perkantoran 10 Lantai)  
-**Kelompok**: PID-D-1A  
+**Kelompok**: PID-D-10  
 
 **Anggota Tim**:
 1. **Boyjes Sam Domu Situngkir (245150300111040)** — *Ingestion & Streaming*
@@ -30,7 +30,7 @@ Proyek ini membangun sistem siber-fisik *end-to-end* berbasis Docker Compose den
 
 ## 2. Arsitektur Sistem *End-to-End*
 
-Sistem terdiri atas 12 layanan kontainer terkoordinasi yang berjalan lokal tanpa konfigurasi manual (`docker compose up -d --build`).
+Sistem terdiri atas 13 layanan kontainer terkoordinasi yang berjalan lokal tanpa konfigurasi manual (`docker compose up -d --build`).
 
 ![Diagram Arsitektur End-to-End](./src/assets/architecture.png)
 
@@ -132,7 +132,7 @@ Data warehouse dibangun pada PostgreSQL (`smart_building_dwh`) mengikuti saran S
 
 ## 5. Bukti Progres Milestone (W1, W3, dan W5)
 
-Sesuai ketentuan milestone pada `Instruksi_Dosen.md` dan `RUBRIK.md`:
+Sesuai ketentuan milestone pada `README.md`, `TOPIK-1.md` dan `RUBRIK.md`:
 
 | Milestone | Item Pemeriksaan | Bukti Implementasi di Sistem |
 |---|---|---|
@@ -361,7 +361,7 @@ ORDER BY rata_daya_kw DESC LIMIT 5;
 
 ## 10. Pernyataan Penggunaan AI Generatif (*Generative AI Disclosure*)
 
-Sesuai ketentuan integritas akademik pada `Instruksi_Dosen.md` dan `RUBRIK.md`:
-* **Alat yang Digunakan**: Asisten AI Generatif (*Agentic AI Coding Assistant*).
-* **Bagian yang Dibantu**: Perancangan struktur modul, penyusunan skrip `docker-compose.yml` dan *auto-provisioning* Grafana/Airflow, penyusunan *unit/integration tests* Pytest, serta sinkronisasi dokumentasi.
-* **Bagian Mandiri Mahasiswa**: Pemahaman domain fisika gedung, validasi parameter simulasi 30 perangkat, verifikasi langsung query SQL dan log kontainer pada lingkungan lokal, pengambilan *screenshot* demo, serta penyusunan refleksi individu masing-masing anggota.
+Sesuai ketentuan integritas akademik pada `README.md`, `TOPIK-1.md` dan `RUBRIK.md`:
+* **Alat yang Digunakan**: Asisten AI Generatif (*Agentic AI Coding Assistant*) menggunakan Antigravity Gemini 4 Hydrogen.
+* **Bagian yang Dibantu**: Grilling with docs, Pembuatan specs, Pembuatan tickets, Implementasi sistem meliputi perancangan struktur modul, penyusunan skrip `docker-compose.yml` dan *auto-provisioning* Grafana/Airflow, penyusunan *unit/integration tests* Pytest, serta sinkronisasi dokumentasi (laporan dan slide ppt).
+* **Bagian Mandiri Mahasiswa**: Pemahaman domain masalah topik, validasi parameter simulasi 30 perangkat, verifikasi langsung query SQL dan log kontainer pada lingkungan lokal, pengambilan *screenshot* demo, v&v bukti dari keseluruhan core stack, serta penyusunan refleksi individu masing-masing anggota.
