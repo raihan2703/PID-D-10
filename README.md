@@ -38,24 +38,28 @@ PID-D-10/
 ├── video-demo.link          # Tautan video demo sistem
 ├── refleksi/                # Berkas refleksi individu per anggota kelompok
 └── src/                     # Seluruh kode sumber pipeline & konfigurasi
-    ├── .env.example         # Contoh konfigurasi kredensial & variabel lingkungan
-    ├── simulator/           # Pembangkit telemetri IoT & injeksi 4 jenis data kotor
-    ├── bridge/              # Worker penerus MQTT → Apache Kafka
-    ├── spark/               # Wrapper entrypoint PySpark Streaming
-    ├── streaming/           # Windowing 1m/15m, validasi, & live sink PostgreSQL
     ├── alerts/              # Detektor anomali Z-score |z| > 3 & beban puncak > 450 kW
-    ├── storage/             # Pengarsip raw telemetry Kafka → MongoDB
-    ├── warehouse/           # Batch ETL Pandas, Data Quality Inspector, & Star Schema loader
+    ├── assets/
+    ├── bridge/              # Worker penerus MQTT → Apache Kafka
+    ├── config/              # Konfigurasi Mosquitto & auto-init entrypoint Airflow
     ├── dags/                # Airflow DAGs (`dag_hourly_etl` & `dag_daily_baseline`)
     ├── dashboard/           # Auto-provisioning datasource & JSON dashboard Grafana
-    ├── sql/                 # Skrip DDL & seed awal MySQL serta PostgreSQL
-    ├── config/              # Konfigurasi Mosquitto & auto-init entrypoint Airflow
+    ├── docs/
     ├── scripts/             # Skrip bootstrap & backfill historis 7 hari
+    ├── simulator/           # Pembangkit telemetri IoT & injeksi 4 jenis data kotor
+    ├── spark/               # Wrapper entrypoint PySpark Streaming
+    ├── sql/                 # Skrip DDL & seed awal MySQL serta PostgreSQL
+    ├── storage/             # Pengarsip raw telemetry Kafka → MongoDB
+    ├── streaming/           # Windowing 1m/15m, validasi, & live sink PostgreSQL
     ├── tests/               # 63 pengujian otomatis (unit, integrasi, e2e)
+    ├── warehouse/           # Batch ETL Pandas, Data Quality Inspector, & Star Schema loader
+    ├── .env.example         # Contoh konfigurasi kredensial & variabel lingkungan
     ├── Dockerfile           # Base image layanan Python & PySpark
     ├── Dockerfile.airflow   # Custom image Airflow dengan dependensi pymongo & pymysql
+    ├── _init_.py
+    ├── pytest.ini           # Konfigurasi pytest
     ├── requirements.txt     # Daftar library Python
-    └── pytest.ini           # Konfigurasi pytest
+    └── seed_historical_data.py          
 ```
 
 ---
